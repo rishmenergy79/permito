@@ -364,20 +364,6 @@ function renderLogin(errMsg){
   };
   el("pw").addEventListener("keydown",function(e){if(e.key==="Enter")doSignIn();});
 }
-function renderSignup(){
-  var h='<div class="center"><div class="card">'+
-   '<div class="brandbig">Permito</div><div class="brandsub">הרשמה למערכת</div>'+
-   '<label class="fl" for="nm">שם מלא</label><input class="f" id="nm" type="text">'+
-   '<label class="fl" for="em">אימייל</label><input class="f" id="em" type="email" autocomplete="username">'+
-   '<label class="fl" for="pw">סיסמה (לפחות 6 תווים)</label><input class="f" id="pw" type="password" autocomplete="new-password">'+
-   '<div id="autherr"></div>'+
-   '<div style="margin-top:16px"><button class="btn btn-primary" id="btn-signup">יצירת משתמש</button></div>'+
-   '<div style="text-align:center;margin-top:8px"><button class="link" id="btn-signin-toggle">כבר יש לך משתמש? התחברות</button></div>'+
-   '</div></div>';
-  el("root").innerHTML=h;
-  el("btn-signup").onclick=doSignUp;
-  el("btn-signin-toggle").onclick=function(){renderLogin();};
-}
 function doSignIn(){
   var email=(el("em").value||"").trim(), pw=el("pw").value||"";
   if(!email||!pw){el("autherr").innerHTML='<div class="err">מלא אימייל וסיסמה</div>';return;}
@@ -387,16 +373,9 @@ function doSignIn(){
     afterLogin();
   });
 }
-function doSignUp(){
-  var name=(el("nm").value||"").trim(), email=(el("em").value||"").trim(), pw=el("pw").value||"";
-  if(!email||pw.length<6){el("autherr").innerHTML='<div class="err">אימייל תקין וסיסמה של 6 תווים לפחות</div>';return;}
-  el("btn-signup").textContent="יוצר…";
-  sb.auth.signUp({email:email,password:pw,options:{data:{full_name:name}}}).then(function(r){
-    if(r.error){el("btn-signup").textContent="יצירת משתמש";el("autherr").innerHTML='<div class="err">'+esc(authMsg(r.error.message))+'</div>';return;}
-    if(r.data.session) afterLogin();
-    else el("root").querySelector(".card").innerHTML='<div class="brandbig">Permito</div><div class="ok" style="margin-top:16px">המשתמש נוצר. אם נדרש אימות מייל — אשר את המייל ואז התחבר. לאחר מכן המנהל יאשר את הגישה שלך.</div><div style="margin-top:14px"><button class="btn btn-primary" onclick="location.reload()">להתחברות</button></div>';
-  });
-}
+/* Self sign-up removed (security fix 2026-12-13): users are created only by
+   a master through the admin edge function. Also turn off "Allow new users to
+   sign up" in Supabase Auth - the endpoint is open whenever that is on. */
 function authMsg(m){m=String(m||"");if(/Invalid login/.test(m))return "אימייל או סיסמה שגויים";if(/already registered/.test(m))return "המשתמש כבר קיים — עבור להתחברות";if(/Email not confirmed/.test(m))return "המייל עדיין לא אושר";return m;}
 function renderSetPassword(){
   el("root").innerHTML='<div class="center"><div class="card">'+
